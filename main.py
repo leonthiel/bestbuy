@@ -39,7 +39,12 @@ def make_order(store_obj: store.Store):
                 print("Error: Amount must be greater than 0!")
                 continue
 
+            if amount > active_products[product_index].quantity:
+                print("Error: Amount must be less than the product quantity!")
+                continue
+
             shopping_list.append((active_products[product_index], amount))
+            active_products[product_index].quantity -= amount
             print("Product added to list!\n")
 
         except ValueError:
