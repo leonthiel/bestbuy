@@ -7,11 +7,11 @@ class Product:
 
     def __init__(self, name: str, price: float, quantity: int):
         if not name or not str(name).strip():
-            raise ValueError("Der Produktname darf nicht leer sein.")
+            raise ValueError("Product name cannot be empty.")
         if price < 0:
-            raise ValueError("Der Preis darf nicht negativ sein.")
+            raise ValueError("Price cannot be negative.")
         if quantity < 0:
-            raise ValueError("Die Menge darf nicht negativ sein.")
+            raise ValueError("Quantity cannot be negative.")
 
         self.name = name
         self.price = float(price)
@@ -23,7 +23,7 @@ class Product:
 
     def set_quantity(self, quantity):
         if quantity < 0:
-            raise ValueError("Die Menge darf nicht negativ sein.")
+            raise ValueError("Quantity cannot be negative.")
         self.quantity = int(quantity)
         if self.quantity == 0:
             self.deactivate()
@@ -44,14 +44,14 @@ class Product:
     def buy(self, quantity: int) -> float:
         if not self.active:
             raise Exception(
-                "Das Produkt ist derzeit nicht aktiv und kann nicht gekauft werden."
+                "Product is currently inactive and cannot be purchased."
             )
 
         if quantity <= 0:
-            raise ValueError("Die Kaufmenge muss größer als 0 sein.")
+            raise ValueError("Purchase quantity must be greater than 0.")
 
         if quantity > self.quantity:
-            raise ValueError("Nicht genügend Ware auf Lager.")
+            raise ValueError("Not enough stock available.")
 
         total_price = float(self.price * quantity)
         self.set_quantity(self.quantity - quantity)
@@ -72,6 +72,7 @@ def main():
 
     bose.set_quantity(1000)
     bose.show()
+
 
 if __name__ == "__main__":
     main()
