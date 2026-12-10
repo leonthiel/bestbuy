@@ -3,6 +3,7 @@ import store
 
 
 def show_all_products(store_obj: store.Store):
+    """Display all active products in the store."""
     print("------")
     active_products = store_obj.get_all_products()
     for index, product in enumerate(active_products, start=1):
@@ -12,11 +13,13 @@ def show_all_products(store_obj: store.Store):
 
 
 def make_order(store_obj: store.Store):
+    """Prompt the user to select products and place an order."""
     show_all_products(store_obj)
     print("When you want to finish order, enter empty text.")
 
     active_products = store_obj.get_all_products()
     shopping_list = []
+    reserved_quantities = {}
 
     while True:
         product_choice = input("Which product # do you want? ").strip()
@@ -39,12 +42,15 @@ def make_order(store_obj: store.Store):
                 print("Error: Amount must be greater than 0!")
                 continue
 
-            if amount > active_products[product_index].quantity:
-                print("Error: Amount must be less than the product quantity!")
+            selected_product = active_products[product_index]
+            already_reserved = reserved_quantities.get(selected_product, 0)
+
+            if amount + already_reserved > selected_product.quantity:
+                print("Error: Amount must be less than or equal to the available quantity!")
                 continue
 
-            shopping_list.append((active_products[product_index], amount))
-            active_products[product_index].quantity -= amount
+            shopping_list.append((selected_product, amount))
+            reserved_quantities[selected_product] = already_reserved + amount
             print("Product added to list!\n")
 
         except ValueError:
@@ -55,11 +61,12 @@ def make_order(store_obj: store.Store):
             total_cost = store_obj.order(shopping_list)
             print("********")
             print(f"Order made! Total payment: ${total_cost}")
-        except Exception as error:
+        except (ValueError, RuntimeError) as error:
             print(f"Error while processing order: {error}")
 
 
 def start(store_obj: store.Store):
+    """Run the interactive store CLI menu."""
     while True:
         print("\n   Store Menu")
         print("   ----------")
@@ -83,11 +90,11 @@ def start(store_obj: store.Store):
 
 
 def main():
-    # setup initial stock of inventory
+    """Initialize inventory and start the store application."""
     product_list = [
         products.Product("MacBook Air M2", price=1450, quantity=100),
         products.Product("Bose QuietComfort Earbuds", price=250, quantity=500),
-        products.Product("Google Pixel 7", price=500, quantity=250)
+        products.Product("Google Pixel 7", price=500, quantity=250),
     ]
     best_buy = store.Store(product_list)
     start(best_buy)
